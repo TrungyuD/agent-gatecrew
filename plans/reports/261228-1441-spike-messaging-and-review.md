@@ -1,25 +1,25 @@
-# Phase 1: kết quả thử nghiệm rủi ro
+# Phase 1: results of the risk spike
 
-**Kết luận:** nhắn trực tiếp giữa agent, review bằng Carbon và review bằng Codex đều dùng được. Còn một điểm chưa kiểm: session Teams tương tác (cần người dùng tin cậy thư mục).
+**Conclusion:** direct messages between agents, review by Carbon and review by Codex all work. One point is still unchecked: an interactive Teams session, which needs the user to trust the folder.
 
-Môi trường: Claude Code 2.1.358, Codex CLI 0.180.0, agy 1.6.4, ngày 28/12/2026. Mỗi phép thử mới chạy một lần, nên chưa nói lên độ ổn định lâu dài.
+Environment: Claude Code 2.1.358, Codex CLI 0.180.0, agy 1.6.4, 28 December 2026. Each trial ran only once, so this says nothing yet about long-term reliability.
 
-## Đã kiểm
+## Checked
 
-- **Nhắn trực tiếp:** đạt, với `claude -p` và biến Agent Teams bật. alpha gửi `PING-7` cho beta, beta trả `PONG-7` thẳng cho alpha, lead không chuyển tiếp.
-- **Hook ghi tin nhắn:** đạt. `PreToolUse` và `PostToolUse` bắt được `SendMessage`, có người gửi (`agent_id`, `agent_type`), người nhận và nội dung.
-- **Hook chặn push:** đạt. Lệnh push của subagent bị chặn bằng mã thoát 2, kèm lý do. Repo thử không có remote, nên không có gì có thể bị đẩy đi.
-- **Đóng rồi mở lại phiên (`-p --resume`):** đạt một phần. Lead gọi lại được alpha từ transcript, nhưng alpha lặp lại báo cáo cũ thay vì trả lời câu hỏi mới. Trạng thái phải nằm trên file, không dựa vào trí nhớ của agent.
-- **Carbon High:** đạt. Thoát mã 0 sau 251 giây, dòng đầu `REJECT`, tìm đủ 3 lỗi cài sẵn, không sửa file trong worktree. Lần này không sửa file không có nghĩa là agy bị chặn ghi.
-- **Codex:** đạt sau khi có lại credit. Thoát mã 0 sau 42 giây, dòng đầu `REJECT`, tìm đủ 3 lỗi cài sẵn, worktree không đổi. Hai lần trước đó hết credit: mã thoát 1, report rỗng; ca này được dùng làm test cho cầu nối.
+- **Direct messages:** passed, with `claude -p` and the Agent Teams variable on. alpha sent `PING-7` to beta, and beta answered `PONG-7` straight to alpha; the lead relayed nothing.
+- **Hook that records messages:** passed. `PreToolUse` and `PostToolUse` see `SendMessage`, with the sender (`agent_id`, `agent_type`), the recipient and the content.
+- **Hook that blocks a push:** passed. A subagent's push command was blocked with exit code 2 and a reason. The trial repository had no remote, so nothing could have been pushed.
+- **Closing and reopening a session (`-p --resume`):** partly passed. The lead could call alpha again from the transcript, but alpha repeated its old report instead of answering the new question. The state must live in files and not in an agent's memory.
+- **Carbon High:** passed. Exit code 0 after 251 seconds, first line `REJECT`, all 3 seeded bugs found, no files changed in the worktree. That it changed nothing this time does not mean agy is prevented from writing.
+- **Codex:** passed once credit was available again. Exit code 0 after 42 seconds, first line `REJECT`, all 3 seeded bugs found, worktree unchanged. The two attempts before that ran out of credit: exit code 1 and an empty report; this case is now a test of the bridge.
 
-## Chưa kiểm được
+## Not checked
 
-- **Teams tương tác, `AskUserQuestion`, `TeammateIdle`:** Claude Code dừng ở hộp thoại tin cậy thư mục. Đây là quyết định của người dùng nên không tự trả lời.
+- **Interactive Teams, `AskUserQuestion`, `TeammateIdle`:** Claude Code stopped at the folder trust dialog. That is the user's decision, so it was not answered for them.
 
-## Ảnh hưởng tới thiết kế
+## Effect on the design
 
-- Cầu nối phải lưu mã thoát thật của CLI và từ chối report rỗng.
-- Hook ghi nhận diện agent bằng `agent_type`; lead không có trường này.
-- Timeout review phải tính bằng phút: diff chỉ khoảng 20 dòng đã mất hơn 4 phút.
-- `--allowedTools` nên viết dạng `--allowedTools=...`.
+- The bridge must keep the CLI's real exit code and refuse an empty report.
+- Hooks recognise an agent by `agent_type`; the lead does not have this field.
+- Review timeouts must be counted in minutes: a diff of only about 20 lines took more than 4 minutes.
+- `--allowedTools` should be written as `--allowedTools=...`.

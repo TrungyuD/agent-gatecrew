@@ -1,79 +1,79 @@
 # Gatecrew
 
-Plugin cho Claude Code, đưa một đầu việc đi từ brainstorm tới pull request. Leader điều phối, các agent nhắn trực tiếp cho nhau, và các gate quan trọng do Codex hoặc Antigravity (`agy`) review.
+A Claude Code plugin that takes one piece of work from brainstorm to pull request. A lead coordinates, the agents message each other directly, and the important gates are reviewed by Codex or Antigravity (`agy`).
 
-Lệnh `gatecrew` giữ trạng thái trên file và chỉ cho qua bước khi có bằng chứng. Vì vậy đóng session rồi mở lại vẫn tiếp tục đúng bước.
+The `gatecrew` command keeps the state in files and lets a step pass only when there is evidence. You can close a session, open a new one, and continue from the same step.
 
-## Cài đặt
+## Install
 
-Cần có Node 20 trở lên, `git`, `codex`, `agy`, và `gh` nếu dùng GitHub.
+You need Node 20 or newer, `git`, `codex`, `agy`, and `gh` if you use GitHub.
 
-1. Bật Agent Teams trong `~/.claude/settings.json`, nếu không các agent có thể không nhắn được cho nhau:
+1. Turn on Agent Teams in `~/.claude/settings.json`; without it the agents may be unable to message each other:
    ```json
    { "env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" } }
    ```
-2. Trong Claude Code, thêm marketplace local rồi cài:
+2. In Claude Code, add the local marketplace and install:
    ```
-   /plugin marketplace add /duong-dan/agent-gatecrew
+   /plugin marketplace add /path/to/agent-gatecrew
    /plugin install gatecrew@gatecrew-local
    ```
-   Để thử một phiên mà không cài: `claude --plugin-dir /duong-dan/agent-gatecrew`.
-3. Mở dự án cần làm và chạy `/gatecrew:init`.
+   To try it for one session without installing: `claude --plugin-dir /path/to/agent-gatecrew`.
+3. Open the project you want to work on and run `/gatecrew:init`.
 
-## Dùng hằng ngày
+## Everyday use
 
-| Lệnh | Việc |
+| Command | What it does |
 |---|---|
-| `/gatecrew:run <yêu cầu>` | Bắt đầu một việc mới |
-| `/gatecrew:run --issue 12` | Bắt đầu từ GitHub issue |
-| `/gatecrew:status` | Xem tiến độ và đường dẫn dashboard |
-| `/gatecrew:resume [id]` | Làm tiếp sau khi đóng session |
-| `/gatecrew:share` | Đẩy dashboard lên link artifact duy nhất của dự án |
+| `/gatecrew:run <request>` | Start a new item |
+| `/gatecrew:run --issue 12` | Start from a GitHub issue |
+| `/gatecrew:status` | Show progress and the dashboard path |
+| `/gatecrew:resume [id]` | Continue after closing a session |
+| `/gatecrew:share` | Publish the dashboard to the project's single artifact link |
 
-## Quy trình
+## Workflow
 
-Brainstorm → Plan → Gate plan → **Bạn duyệt** → Code → Test → Gate code ⇄ Sửa lỗi → QA → Gate cuối → **Bạn duyệt push/PR** → Xong.
+Brainstorm → Plan → Plan gate → **You approve** → Code → Test → Code gate ⇄ Fix → QA → Final gate → **You approve the push and PR** → Done.
 
-- Bị từ chối 3 lần liên tiếp thì dừng lại hỏi bạn.
-- Sửa plan sau khi duyệt thì lần duyệt cũ hết hiệu lực. Có commit mới thì test và review cũ cũng vậy.
-- Merge và deploy luôn là việc của bạn.
+- After three refusals in a row, the work stops and asks you.
+- Changing the plan after approval cancels that approval. A new commit does the same to earlier tests and reviews.
+- Merging and deploying are always yours.
 
-## Reviewer
+## Reviewers
 
-| Gate | Mặc định |
+| Gate | Default |
 |---|---|
-| Plan, code rủi ro cao, gate cuối | Codex `gpt-6.3-astra` |
-| Code thường, test giao diện | Carbon High qua `agy` |
-| Codex hết quota ở gate plan hoặc code | Opus 5.5 High qua `agy`, chỉ là duyệt tạm |
+| Plan, high-risk code, final gate | Codex `gpt-6.3-astra` |
+| Ordinary code, interface testing | Carbon High through `agy` |
+| Codex out of quota at the plan or code gate | Opus 5.5 High through `agy`, as a provisional approval only |
 
-Gate cuối không nhận duyệt tạm: Codex hết quota thì việc dừng ở đó chờ. Đổi reviewer, model và thời gian chờ trong `.gatecrew/config.json`.
+The final gate does not accept a provisional approval: if Codex is out of quota, the work waits there. Reviewers, models and timeouts can be changed in `.gatecrew/config.json`.
 
-Kết quả chỉ được nhận khi CLI thoát mã 0, report không rỗng và dòng đầu đúng là `APPROVE` hoặc `REJECT`. Reviewer chạy trên một bản checkout tạm và bị loại kết quả nếu sửa hoặc thêm file trong đó (trừ file mà git bỏ qua). Codex có sandbox chỉ đọc; `agy` thì không, nên về lý thuyết nó vẫn ghi được ra ngoài bản checkout tạm.
+A result counts only when the CLI exits with 0, the report is not empty, and its first line is exactly `APPROVE` or `REJECT`. The reviewer works in a temporary checkout, and its result is thrown away if it changes or adds files there (except files that git ignores). Codex runs in a read-only sandbox. `agy` does not, so in theory it can still write outside the temporary checkout.
 
-## Test và E2E
+## Tests and E2E
 
-- `gatecrew test` tự chạy bộ test và đọc mã thoát. Hết giờ là không đạt.
-- Bật E2E: `gatecrew init --e2e 'npx playwright test --reporter=junit --output="$E2E_OUT/artifacts"'`. Dùng được mọi công cụ ghi JUnit XML vào `$E2E_JUNIT`.
-- Trong plan, `- AC1 [e2e]: ...` là hành vi mới, `- AC2 [e2e-keep]: ...` là hành vi cũ phải giữ. Mỗi kịch bản ghi mã tiêu chí trong tên: `[AC1] khách thanh toán được`.
-- `gatecrew e2e` tự chạy kịch bản trên code mới rồi trên code cũ, và tự kết luận: mọi tiêu chí phải đạt, kịch bản `[e2e]` phải thất bại trên code cũ. Kịch bản `[e2e-keep]` phải đạt ở cả hai bên; nếu không thì có thể app cũ chưa chạy được, và lần chạy đó không có kết quả.
-- Trên code cũ, mỗi kịch bản mới phải đợi hết giờ mới báo thất bại. Đặt `e2e.oldCommand` trong `config.json` (cùng lệnh, thêm `--timeout=10000`) để lượt này nhanh hơn.
-- Bảng kết quả, ảnh và trace nằm trong `.gatecrew/items/<id>/e2e/`; dashboard có link mở ảnh.
-- QA tự khám phá giao diện bằng `agent-browser` nếu máy có, không thì bằng Playwright. Nó mở phiên trình duyệt riêng, không dùng Chrome của bạn. Lỗi tìm được theo cách này phải được viết lại thành kịch bản; kết quả khám phá không tự nó cho qua gate.
-- QA phải cố ý làm hỏng code trong bản nháp và ghi lại test nào bắt được. Các mục bạn luôn muốn kiểm thì ghi vào `.gatecrew/qa-checklist.md`. Tool chỉ kiểm được rằng QA có ghi dòng này, không chứng minh được QA đã làm thật.
+- `gatecrew test` runs the test suite itself and reads the exit code. A timeout is a failure.
+- To turn on E2E: `gatecrew init --e2e 'npx playwright test --reporter=junit --output="$E2E_OUT/artifacts"'`. Any tool that writes JUnit XML to `$E2E_JUNIT` works.
+- In the plan, `- AC1 [e2e]: ...` is new behaviour and `- AC2 [e2e-keep]: ...` is existing behaviour that must survive. Each scenario carries the criterion in its name: `[AC1] customer can pay`.
+- `gatecrew e2e` runs the scenarios on the new code, then on the old code, and decides by itself: every criterion must pass, and an `[e2e]` scenario must fail on the old code. An `[e2e-keep]` scenario must pass on both. If none of them passes on the old code, the old app may not have started, and the run has no result.
+- On the old code, each new scenario fails only when its time is up. Set `e2e.oldCommand` in `config.json` (the same command plus `--timeout=10000`) to make that run faster.
+- The result table, screenshots and traces are in `.gatecrew/items/<id>/e2e/`; the dashboard links to the screenshots.
+- QA explores the interface with `agent-browser` when it is installed, otherwise with Playwright. It opens its own browser session and does not use your Chrome. A defect found this way must be rewritten as a scenario; exploring alone never passes a gate.
+- QA must break the code on purpose in a scratch copy and record which test caught it. Put checks you always want in `.gatecrew/qa-checklist.md`. The tool can only check that QA wrote this line; it cannot prove that QA did the work.
 
-## Dùng với AgentKit
+## Use with AgentKit
 
-Agent của plugin là khung: file phải ghi, quyền được làm, cách nhắn nhau. Cách làm lấy từ skill ak nếu máy có cài: planner `ak-plan`, researcher `ak-research`, coder `ak-cook`, tester `ak-test` và `ak-web-testing`, debugger `ak-debug`, reviewer `ak-code-review`, qa `ak-scenario` và `ak-agent-browser`. Không có ak thì plugin vẫn chạy. Đổi skill cho từng vai trò ở mục `skills` trong `.gatecrew/config.json`; `gatecrew doctor` cho biết skill nào đang có. Khi hai bên khác nhau, luật của Gatecrew được ưu tiên.
+The plugin's agents are the frame: which files they write, what they may do, and how they message each other. The method comes from ak skills when they are installed: planner `ak-plan`, researcher `ak-research`, coder `ak-cook`, tester `ak-test` and `ak-web-testing`, debugger `ak-debug`, reviewer `ak-code-review`, qa `ak-scenario` and `ak-agent-browser`. The plugin also works without ak. Change the skill for each role under `skills` in `.gatecrew/config.json`; `gatecrew doctor` shows which skills are available. Where the two disagree, Gatecrew's rules win.
 
-## Dữ liệu và giới hạn
+## Data and limits
 
-- Mọi thứ nằm trong `.gatecrew/` của dự án và không vào git. Dashboard là `.gatecrew/dashboard.html`, chỉ để xem.
-- Khi review, nội dung code và plan được gửi tới nhà cung cấp của reviewer (OpenAI cho Codex, Google cho `agy`).
-- Trang chia sẻ không có tin nhắn của agent hay nội dung review. Đường dẫn trong tiêu đề được lọc theo khả năng, nên hãy xem trước khi đăng. Trang có tên dự án, tiêu đề các việc, kết quả gate và test, tên model và link PR.
-- Hook chặn `git push`, `gh pr create`, `gh pr merge` và việc agent tự duyệt khi có việc đang mở. Đây là rào chống nhầm, không phải lớp bảo mật: agent cố tình vẫn có thể lách.
-- Nếu hộp câu hỏi không dùng được, leader đưa bạn lệnh `gatecrew approve <id> <loại> <mã>` để tự gõ sau dấu `!`. Mã gắn với đúng nội dung bạn vừa xem; nội dung đổi thì mã hết hiệu lực. Lịch sử ghi rõ là duyệt bằng câu hỏi hay bằng lệnh.
-- Việc chưa xong sẽ tiếp tục chặn agent push. Để bỏ một việc, bảo leader chạy `gatecrew ask <id> drop`.
+- Everything lives in the project's `.gatecrew/` folder and stays out of git. The dashboard is `.gatecrew/dashboard.html`, for viewing only.
+- During a review, code and plan content is sent to the reviewer's provider (OpenAI for Codex, Google for `agy`).
+- The shared page has no agent messages and no review content. Paths in titles are filtered as well as possible, so preview the page before publishing. It does show the project name, item titles, gate and test results, model names and PR links.
+- Hooks block `git push`, `gh pr create`, `gh pr merge` and agents approving their own work while an item is open. This guards against mistakes and is not a security layer: an agent that tries can get around it.
+- If the question box is not available, the lead gives you a `gatecrew approve <id> <kind> <code>` command to type after `!`. The code belongs to exactly what you just saw; if that changes, the code stops working. The history records whether you approved by question or by command.
+- An unfinished item keeps blocking agents from pushing. To abandon one, ask the lead to run `gatecrew ask <id> drop`.
 
-## Phát triển
+## Development
 
-`npm test` chạy test; `claude plugin validate --strict .` kiểm tra plugin.
+`npm test` runs the tests; `claude plugin validate --strict .` checks the plugin.

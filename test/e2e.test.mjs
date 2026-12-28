@@ -55,7 +55,7 @@ function setup(t, { criteria = MARKED, e2e = {} } = {}) {
       store.update(id, (item) => { item.gates.plan.subject = planDigest(store, item); });
       advance(store, id);
       const asked = question(store, id, 'plan').ask.questions[0].question;
-      record({ cwd: root, tool_name: 'AskUserQuestion', tool_response: { answers: { [asked]: 'Duyệt' } } });
+      record({ cwd: root, tool_name: 'AskUserQuestion', tool_response: { answers: { [asked]: 'Approve' } } });
       advance(store, id);
     },
     commit(files) {
@@ -89,7 +89,7 @@ test('scenarios pass on the change and fail on the old code, and only then the i
   assert.match(readText(result.report), /Result: PASS[\s\S]*AC1[^\n]*fail: no new/);
   assert.ok(!fs.existsSync(path.join(p.store.dir, 'worktrees', `${p.id}-base`)), 'the old checkout is gone');
   const page = render(p.store);
-  assert.match(page, /E2E: đạt, 2 tiêu chí/);
+  assert.match(page, /E2E: passed, 2 criteria/);
   assert.match(page, /href="items\/LOCAL-1\/e2e\/[0-9a-f]{8}\/now\/final\.png"/);
   assert.ok(!render(p.store, { shared: true }).includes('final.png'));
   advance(p.store, p.id);

@@ -63,7 +63,7 @@ function setup(t, { risk } = {}) {
       return head(store.load(id));
     },
     byHand: (kind, item = id) => approveByCommand(store, item, kind, question(store, item, kind).byHand.split(' ').at(-1)),
-    answer(kind, answer = 'Duyệt') {
+    answer(kind, answer = 'Approve') {
       const asked = question(store, id, kind).ask.questions[0].question;
       record({ cwd: root, tool_name: 'AskUserQuestion', tool_response: { answers: { [asked]: answer } } });
     },
@@ -122,9 +122,9 @@ test('an item goes from brief to done, and every step refuses to pass without ev
   assert.throws(() => advance(p.store, p.id), /No plan verdict/);
   p.script('codex', OK); await review(p.store, p.id, 'plan'); advance(p.store, p.id);
   assert.throws(() => advance(p.store, p.id), /has not approved/);
-  p.answer('plan', 'Chưa duyệt');
+  p.answer('plan', 'Not yet');
   assert.throws(() => advance(p.store, p.id), /has not approved/);
-  p.answer('plan', 'Duyệt nhưng đổi tên');
+  p.answer('plan', 'Approve but rename it');
   assert.throws(() => advance(p.store, p.id), /has not approved/, 'free text is not a yes');
   p.answer('plan'); advance(p.store, p.id);
   assert.throws(() => advance(p.store, p.id), /No new commit/);
@@ -346,7 +346,7 @@ test('the latest choice between pushing and keeping local counts', async (t) => 
   assert.throws(() => approveByCommand(p.store, p.id, 'finish', finish), /a delivery is running/);
   assert.throws(() => question(p.store, p.id, 'finish'), /being delivered/);
   p.store.update(p.id, (item) => { item.running = null; });
-  p.answer('finish', 'Chưa duyệt');
+  p.answer('finish', 'Not yet');
   assert.ok(deliver(p.store, p.id, { waitMs: 1 }).url, 'declining the other option cancels nothing');
 });
 
@@ -570,7 +570,7 @@ test('a project keeps one artifact link', (t) => {
   for (const title of ['See ~/.npmrc', 'See C:\\secrets.txt', 'See /Users/Alice Smith/Payroll.xlsx']) p.store.create({ title });
   const page = readText(writeShare(p.store).file);
   for (const text of ['/Users/dev', 'npmrc', 'secrets', 'Smith', 'Payroll']) assert.ok(!page.includes(text), text);
-  assert.ok(readText(file).includes('Fix [đường dẫn]'));
+  assert.ok(readText(file).includes('Fix [path]'));
 });
 
 test('a commit or plan edit after QA sends the item back instead of reusing evidence', async (t) => {
@@ -617,7 +617,7 @@ test('an answer counts once, and only for the exact question', async (t) => {
   p.put('brief.md', BRIEF); advance(p.store, p.id);
   p.put('plan.md', PLAN); advance(p.store, p.id);
   p.script('codex', OK); await review(p.store, p.id, 'plan'); advance(p.store, p.id);
-  const say = (text) => record({ cwd: p.root, tool_name: 'AskUserQuestion', tool_response: { answers: { [text]: 'Duyệt' } } });
+  const say = (text) => record({ cwd: p.root, tool_name: 'AskUserQuestion', tool_response: { answers: { [text]: 'Approve' } } });
   const asked = question(p.store, p.id, 'plan').ask.questions[0].question;
   assert.match(say(`Should I edit this draft: ${asked}`)[0], /reworded/);
   assert.equal(p.store.lines(p.id, 'approvals.jsonl').length, 0);
@@ -676,7 +676,7 @@ test('an approval does not survive leaving the step', async (t) => {
   p.answer('plan');
   revise(p.store, p.id, 'again'); advance(p.store, p.id); await toApproval();
   assert.throws(() => advance(p.store, p.id), /has not approved/);
-  assert.match(record({ cwd: p.root, tool_name: 'AskUserQuestion', tool_response: { answers: { [early]: 'Duyệt' } } })[0], /not recorded/);
+  assert.match(record({ cwd: p.root, tool_name: 'AskUserQuestion', tool_response: { answers: { [early]: 'Approve' } } })[0], /not recorded/);
   assert.throws(() => advance(p.store, p.id), /has not approved/);
 });
 
