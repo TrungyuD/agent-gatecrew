@@ -25,7 +25,12 @@ Spawn an agent when its step begins, with the Agent tool, a `name` and `subagent
 - Agents ask each other, hand over work and challenge each other directly with SendMessage. Every message names the item id. You do not relay.
 - A change of scope or plan, a step change, and closing a finding come to you.
 - Reviewer and QA stay independent: the coder may send them evidence, not a verdict.
-- Send later work to the same agent, so it keeps its context. Stop an agent when its work is over.
+- Send later work to the same agent, so it keeps its context. Stop each agent as soon as its part is over, without being asked:
+  - planner and researcher once the user approves the plan;
+  - coder, tester, debugger and reviewer once the code gate approves;
+  - qa once its result is recorded, and any agent still open when the item is done or dropped.
+
+  An idle agent is not finished if a check or gate on its work is still running. If a later step sends work back, start a fresh agent and point it at the files in `ITEM`.
 - If agents cannot message each other in this session (`gatecrew doctor` says teams are off and a send fails), pass the messages on yourself and tell the user once.
 - One heavy test suite at a time. Run parallel coders only on files that do not overlap, each in a worktree of its own; merge their work into the item's worktree yourself.
 

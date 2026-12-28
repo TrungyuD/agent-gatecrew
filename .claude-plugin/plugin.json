@@ -1,6 +1,6 @@
 {
   "name": "gatecrew",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Runs one piece of work from a request or ticket to a pull request with a lead, agents that message each other directly, and gates reviewed by Codex or Antigravity.",
   "author": { "name": "Gatecrew maintainers" },
   "license": "MIT"
