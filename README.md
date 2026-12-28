@@ -8,16 +8,16 @@ The `gatecrew` command keeps the state in files and lets a step pass only when t
 
 You need Node 20 or newer, `git`, `codex`, `agy`, and `gh` if you use GitHub.
 
-1. Turn on Agent Teams in `~/.claude/settings.json`; without it the agents may be unable to message each other:
+1. In Claude Code, add the marketplace and install:
+   ```
+   /plugin marketplace add TrungyuD/agent-gatecrew
+   /plugin install gatecrew@gatecrew
+   ```
+   To try it for one session from a clone: `claude --plugin-dir /path/to/agent-gatecrew`.
+2. Turn on Agent Teams in `~/.claude/settings.json`; without it the agents may be unable to message each other. Skip this step if you start Claude Code with `orca claude-teams` (see below).
    ```json
    { "env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" } }
    ```
-2. In Claude Code, add the local marketplace and install:
-   ```
-   /plugin marketplace add /path/to/agent-gatecrew
-   /plugin install gatecrew@gatecrew-local
-   ```
-   To try it for one session without installing: `claude --plugin-dir /path/to/agent-gatecrew`.
 3. Open the project you want to work on and run `/gatecrew:init`.
 
 ## Everyday use
@@ -29,6 +29,18 @@ You need Node 20 or newer, `git`, `codex`, `agy`, and `gh` if you use GitHub.
 | `/gatecrew:status` | Show progress and the dashboard path |
 | `/gatecrew:resume [id]` | Continue after closing a session |
 | `/gatecrew:share` | Publish the dashboard to the project's single artifact link |
+
+## Watch the crew in Orca (recommended)
+
+[Orca](https://orca.dev/download) is a free, open-source desktop app for running coding agents on macOS, Windows and Linux. On a Mac with Homebrew: `brew install --cask stablyai/orca/orca`.
+
+In an Orca terminal, open your project and run:
+
+```
+orca claude-teams
+```
+
+This starts Claude Code with Agent Teams on, and each agent opens in its own pane beside the lead. Then use `/gatecrew:run` as usual; you only need to talk to the lead. Tried with Orca 1.4.323: the lead, coder and tester opened as three panes, and the coder and tester messaged each other. A full item has not been run this way yet.
 
 ## Workflow
 

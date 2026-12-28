@@ -174,7 +174,7 @@ thead th{border:0;color:var(--soft)}
 .steps .copy{display:block;position:relative;margin:-47px 3px 0 auto;border-color:transparent;color:var(--soft)}
 .steps .copy:hover{color:var(--ink)}
 .steps .copy + p{margin-top:var(--x3)}
-.steps a{color:var(--gate);text-underline-offset:3px}
+.steps a,.inst a,footer a{color:var(--gate);text-underline-offset:3px}
 footer{margin-top:var(--x7);border-top:1px solid var(--line);padding-block:var(--x5);color:var(--soft);font-size:.95rem}
 
 @media (max-width:1000px){
@@ -380,8 +380,8 @@ Add a discount code to the cart page</pre>
   <div class="head"><h2>Install</h2><p>You need Node 20 or newer, git, <code>codex</code> and <code>agy</code>. Add <code>gh</code> for pull requests.</p></div>
   <div class="cards three inst">
     <div class="panel"><h4>1. Add the plugin</h4><pre>/plugin marketplace add TrungyuD/agent-gatecrew
-/plugin install gatecrew@gatecrew-local</pre></div>
-    <div class="panel"><h4>2. Let agents message each other</h4><p>In <code>~/.claude/settings.json</code></p><pre>{ "env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" } }</pre></div>
+/plugin install gatecrew@gatecrew</pre></div>
+    <div class="panel"><h4>2. Let agents message each other</h4><p>In <code>~/.claude/settings.json</code>. Not needed if you start with <a href="#orca">Orca</a>.</p><pre>{ "env": { "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1" } }</pre></div>
     <div class="panel"><h4>3. Start in your project</h4><pre>/gatecrew:init
 /gatecrew:run Add a discount code</pre></div>
   </div>
@@ -406,7 +406,7 @@ Add a discount code to the cart page</pre>
   </div>
 </div></section>
 </main>
-<footer><div class="wrap">Gatecrew, a plugin for Claude Code</div></footer>
+<footer><div class="wrap">Gatecrew, a plugin for Claude Code. <a href="https://github.com/TrungyuD/agent-gatecrew">Source on GitHub</a></div></footer>
 
 <script>
 const details = {"brainstorm":["Brainstorm","The lead settles the outcome, the limits and what is out of scope. It asks you only what changes the result."],"plan":["Plan","The planner writes criteria that can be checked, such as \"AC1: SAVE10 takes 10 percent off\". Browser scenarios are marked here."],"plan-gate":["Plan review","An outside model reads the brief and the plan. A refusal sends the plan back with findings. The lead checks each finding before anyone acts on it."],"approve":["You approve the plan","You see the reviewed plan and one question. No code is written before your answer. If the plan changes later, this approval no longer counts."],"code":["Code","The coder works in its own git worktree, so your checkout stays as it is."],"test":["Test + E2E","The tool runs the suite and reads the exit code. New browser scenarios must pass on the new code and fail on the old code."],"code-gate":["Code review","An outside model reviews the change in a temporary checkout. The first line of its report must be APPROVE or REJECT; an empty report never passes."],"qa":["QA","QA checks every criterion, explores the interface, and breaks the code on purpose to see whether a test notices."],"final":["Final review","The whole change is judged once more, together with the test and QA evidence. A stand-in reviewer is not accepted here."],"push":["You approve the push","You see the exact commit, branch, title and text. You can also keep the result on a local branch."],"pr":["Pull request","Gatecrew pushes the approved commit, opens the pull request and reads it back. Merging and deploying stay with you."],"fix":["Fix","The cause is found first, then the code is changed. After a fix, tests, review and QA all start again on the new commit."]};

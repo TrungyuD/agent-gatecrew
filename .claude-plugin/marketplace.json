@@ -1,6 +1,6 @@
 {
-  "name": "gatecrew-local",
-  "description": "Local marketplace for the Gatecrew plugin",
+  "name": "gatecrew",
+  "description": "Marketplace for the Gatecrew plugin",
   "owner": { "name": "Gatecrew maintainers" },
   "plugins": [
     { "name": "gatecrew", "source": "./", "description": "Lead-run workflow from brainstorm to pull request with external review gates" }
