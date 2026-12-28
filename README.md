@@ -74,6 +74,15 @@ The plugin's agents are the frame: which files they write, what they may do, and
 - If the question box is not available, the lead gives you a `gatecrew approve <id> <kind> <code>` command to type after `!`. The code belongs to exactly what you just saw; if that changes, the code stops working. The history records whether you approved by question or by command.
 - An unfinished item keeps blocking agents from pushing. To abandon one, ask the lead to run `gatecrew ask <id> drop`.
 
+## Not tried for real yet
+
+- Approval through the question box has not been tried; only the `gatecrew approve` command has.
+- Publishing the dashboard to an artifact has not been tried.
+- A long interactive Agent Teams session has not been tried; only `claude -p` sessions have.
+- The Opus fallback was called but never returned a review, because it was out of quota.
+- Starting from a GitHub issue has only been tested with a fake `gh`.
+- End-to-end tests have only been tried in Chromium.
+
 ## Development
 
 `npm test` runs the tests; `claude plugin validate --strict .` checks the plugin.
