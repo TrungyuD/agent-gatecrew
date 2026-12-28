@@ -11,7 +11,7 @@ import { record } from '../lib/hooks.mjs';
 import { render } from '../lib/dashboard.mjs';
 import { git, readText, writeJson } from '../lib/util.mjs';
 
-const BRIEF = '## Outcome\nx\n## Constraints\nx\n## Non-goals\nx\n## Acceptance criteria\nx\n';
+const BRIEF = '## Clarified\nNo questions: the request is clear\n- Assumed: the old text goes\n## Outcome\nx\n## Constraints\nx\n## Non-goals\nx\n## Acceptance criteria\nx\n';
 const plan = (criteria) => `## Acceptance criteria\n${criteria}\n## Reject criteria\nx\n## Out of scope\nx\n`;
 const MARKED = plan('- AC1 [e2e]: says new\n- AC2 [e2e-keep]: still says hello\n- AC3: tidy');
 
@@ -42,7 +42,7 @@ function setup(t, { criteria = MARKED, e2e = {} } = {}) {
   writeJson(file, { ...config, heavyPrefix: [], e2e: { ...config.e2e, ...e2e } });
   const id = store.create({ title: 'Say new' }).id;
   const put = (name, text) => fs.writeFileSync(store.file(id, name), text);
-  put('brief.md', BRIEF); advance(store, id);
+  put('brief.md', BRIEF); advance(store, id); advance(store, id);
   put('plan.md', criteria); advance(store, id);
   // The plan gate has its own tests; here it only has to be passed.
   store.update(id, (item) => {

@@ -92,14 +92,14 @@ if(a[1]==='view')console.log(JSON.stringify({...prs.find((x)=>x.url===a[2]),head
   t.after(() => { for (const [k, v] of Object.entries(old)) if (v === undefined) delete process.env[k]; else process.env[k] = v; });
   return { remote, ghState, puts: (prs) => fs.writeFileSync(path.join(ghState, 'prs.json'), JSON.stringify(prs)) };
 }
-const BRIEF = '## Outcome\nx\n## Constraints\nx\n## Non-goals\nx\n## Acceptance criteria\nx\n';
+const BRIEF = '## Clarified\nNo questions: the request is clear\n- Assumed: the old text goes\n## Outcome\nx\n## Constraints\nx\n## Non-goals\nx\n## Acceptance criteria\nx\n';
 const PLAN = '## Acceptance criteria\n- AC1: value is good\n- AC2: nothing else changes\n## Reject criteria\nwrong value\n## Out of scope\nrest\n';
 const qa = (p, commit) => `PASS\nCommit: ${commit}\nPlan: ${p.store.load(p.id).planSubject}\n- AC1: PASS - ran grep, saw good\n- AC2: PASS - read the diff\n- Mutation: put bad in value.txt -> the grep failed\n`;
 const OK = { report: 'APPROVE\nfine\n' };
 const NO = { report: 'REJECT\nBLOCKER value.txt:1\n' };
 
 async function toCode(p) {
-  p.put('brief.md', BRIEF); advance(p.store, p.id);
+  p.put('brief.md', BRIEF); advance(p.store, p.id); advance(p.store, p.id);
   p.put('plan.md', PLAN); advance(p.store, p.id);
   p.script('codex', OK); await review(p.store, p.id, 'plan'); advance(p.store, p.id);
   p.answer('plan'); advance(p.store, p.id);
@@ -116,7 +116,7 @@ async function toDeliver(p) {
 test('an item goes from brief to done, and every step refuses to pass without evidence', async (t) => {
   const p = setup(t);
   assert.throws(() => advance(p.store, p.id), /brief\.md needs/);
-  p.put('brief.md', BRIEF); advance(p.store, p.id);
+  p.put('brief.md', BRIEF); advance(p.store, p.id); advance(p.store, p.id);
   assert.throws(() => advance(p.store, p.id), /plan\.md needs/);
   p.put('plan.md', PLAN); advance(p.store, p.id);
   assert.throws(() => advance(p.store, p.id), /No plan verdict/);
@@ -196,7 +196,7 @@ test('failing tests lead to fix, and three refusals stop for the user', async (t
 
 test('an edit after approval cancels it', async (t) => {
   const p = setup(t);
-  p.put('brief.md', BRIEF); advance(p.store, p.id);
+  p.put('brief.md', BRIEF); advance(p.store, p.id); advance(p.store, p.id);
   p.put('plan.md', PLAN); advance(p.store, p.id);
   p.script('codex', OK); await review(p.store, p.id, 'plan'); advance(p.store, p.id);
   p.answer('plan');
@@ -498,7 +498,7 @@ test('a revision can raise the risk, and the code gate then uses the strict revi
   const early = p.store.create({ title: 'Other' }).id;
   assert.throws(() => revise(p.store, early, 'x'), /Nothing to revise/);
   revise(p.store, early, 'a migration too', { risk: 'high' });
-  assert.deepEqual([p.store.load(early).risk, p.store.load(early).step], ['high', 'brainstorm']);
+  assert.deepEqual([p.store.load(early).risk, p.store.load(early).step], ['high', 'clarify']);
   revise(p.store, p.id, 'adds a migration', { risk: 'high' });
   assert.match(p.store.load(p.id).history.at(-1).note, /risk raised to high/);
   advance(p.store, p.id);
@@ -536,7 +536,7 @@ test('direct messages are kept with sender and receiver, also from inside the wo
 
 test('a reviewer that is not installed is reported, not passed', async (t) => {
   const p = setup(t);
-  p.put('brief.md', BRIEF); advance(p.store, p.id);
+  p.put('brief.md', BRIEF); advance(p.store, p.id); advance(p.store, p.id);
   p.put('plan.md', PLAN); advance(p.store, p.id);
   fs.rmSync(path.join(p.bin, 'codex'));
   await review(p.store, p.id, 'plan');
@@ -614,7 +614,7 @@ test('an item cannot advance, or be reviewed twice, while a review runs', async 
 
 test('an answer counts once, and only for the exact question', async (t) => {
   const p = setup(t);
-  p.put('brief.md', BRIEF); advance(p.store, p.id);
+  p.put('brief.md', BRIEF); advance(p.store, p.id); advance(p.store, p.id);
   p.put('plan.md', PLAN); advance(p.store, p.id);
   p.script('codex', OK); await review(p.store, p.id, 'plan'); advance(p.store, p.id);
   const say = (text) => record({ cwd: p.root, tool_name: 'AskUserQuestion', tool_response: { answers: { [text]: 'Approve' } } });
@@ -670,7 +670,7 @@ test('a revised plan with unchanged code still needs new QA and a new approval',
 test('an approval does not survive leaving the step', async (t) => {
   const p = setup(t);
   const toApproval = async () => { p.script('codex', OK); await review(p.store, p.id, 'plan'); advance(p.store, p.id); };
-  p.put('brief.md', BRIEF); advance(p.store, p.id);
+  p.put('brief.md', BRIEF); advance(p.store, p.id); advance(p.store, p.id);
   p.put('plan.md', PLAN); advance(p.store, p.id); await toApproval();
   const early = question(p.store, p.id, 'plan').ask.questions[0].question;
   p.answer('plan');
@@ -691,7 +691,7 @@ test('criteria are read from the whole section, and a plan without them is not r
   assert.throws(() => criteria('## Acceptance criteria\n- AC1: a\n## UI\n- AC2: b\n'), /line 4 defines AC2 outside/);
   assert.deepEqual(criteria('```md\n## Acceptance criteria\n- AC9: sample\n```\n## Acceptance criteria\n- AC1: a\n## Steps\n- AC1: covered by the test\n'), ['AC1']);
   const p = setup(t);
-  p.put('brief.md', BRIEF); advance(p.store, p.id);
+  p.put('brief.md', BRIEF); advance(p.store, p.id); advance(p.store, p.id);
   p.put('plan.md', PLAN); advance(p.store, p.id);
   p.put('plan.md', PLAN.replace(/- AC.*\n/g, ''));
   await assert.rejects(async () => review(p.store, p.id, 'plan'), /Number each acceptance criterion/);

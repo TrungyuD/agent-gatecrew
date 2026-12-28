@@ -1,6 +1,6 @@
 # Gatecrew
 
-A Claude Code plugin that takes one piece of work from brainstorm to pull request. A lead coordinates, the agents message each other directly, and the important gates are reviewed by Codex or Antigravity (`agy`).
+A Claude Code plugin that takes one piece of work from a request or ticket to a pull request. A lead coordinates, the agents message each other directly, and the important gates are reviewed by Codex or Antigravity (`agy`).
 
 The `gatecrew` command keeps the state in files and lets a step pass only when there is evidence. You can close a session, open a new one, and continue from the same step.
 
@@ -25,7 +25,9 @@ You need Node 20 or newer, `git`, `codex`, `agy`, and `gh` if you use GitHub.
 | Command | What it does |
 |---|---|
 | `/gatecrew:run <request>` | Start a new item |
+| `/gatecrew:run PROJ-12` | Start from a ticket in Jira, Linear or another connected tracker; a wiki link works too |
 | `/gatecrew:run --issue 12` | Start from a GitHub issue |
+| `/gatecrew:connect` | Set up tickets, wiki and chat |
 | `/gatecrew:status` | Show progress and the dashboard path |
 | `/gatecrew:resume [id]` | Continue after closing a session |
 | `/gatecrew:share` | Publish the dashboard to the project's single artifact link |
@@ -44,11 +46,22 @@ This starts Claude Code with Agent Teams on, and each agent opens in its own pan
 
 ## Workflow
 
-Brainstorm → Plan → Plan gate → **You approve** → Code → Test → Code gate ⇄ Fix → QA → Final gate → **You approve the push and PR** → Done.
+**Clarify** → Brainstorm → Plan → Plan gate → **You approve** → Code → Test → Code gate ⇄ Fix → QA → Final gate → **You approve the push, PR and updates** → Sync → Done.
 
+- Clarify comes first: the lead reads the ticket and the code, then asks only what changes the result. What it asked and what it assumed must be in the brief, or the item does not move on. The assumptions are repeated in the question that approves the plan.
 - After three refusals in a row, the work stops and asks you.
 - Changing the plan after approval cancels that approval. A new commit does the same to earlier tests and reviews.
 - Merging and deploying are always yours.
+
+## Tickets, wiki and chat
+
+Gatecrew uses the MCP servers you already connected to Claude Code. It stores no address, login or token. `/gatecrew:connect` checks what you have and helps with the rest. It knows Jira, Confluence, Notion, Linear, GitHub, GitLab, Asana, Trello, ClickUp, Monday, Slack, Teams, Google Drive, Sentry and Figma by name.
+
+1. **In:** `/gatecrew:run PROJ-12` reads the ticket and the pages it links to. The item and its branch carry the ticket key.
+2. **Out:** the lead writes planned comments, status changes, page edits and messages to `updates.md`. You see them in the same question that approves the push.
+3. **Sync:** after the delivery the lead makes exactly those updates and reports each one. The dashboard shows which were made, failed, or were reported without a matching call.
+
+While an item is open, a hook refuses other writes to these services. To turn that off, set `connectors.guardWrites` to `false` in `.gatecrew/config.json`. The hook goes by tool names, checks the service and not the text sent, and does not see calls made outside MCP.
 
 ## Reviewers
 
@@ -80,7 +93,7 @@ The plugin's agents are the frame: which files they write, what they may do, and
 ## Data and limits
 
 - Everything lives in the project's `.gatecrew/` folder and stays out of git. The dashboard is `.gatecrew/dashboard.html`, for viewing only.
-- During a review, code and plan content is sent to the reviewer's provider (OpenAI for Codex, Google for `agy`).
+- During a review, code and plan content is sent to the reviewer's provider (OpenAI for Codex, Google for `agy`). The text read from a ticket or wiki stays in `source.md` and is not sent, but the brief written from it is.
 - The shared page has no agent messages and no review content. Paths in titles are filtered as well as possible, so preview the page before publishing. It does show the project name, item titles, gate and test results, model names and PR links.
 - Hooks block `git push`, `gh pr create`, `gh pr merge` and agents approving their own work while an item is open. This guards against mistakes and is not a security layer: an agent that tries can get around it.
 - If the question box is not available, the lead gives you a `gatecrew approve <id> <kind> <code>` command to type after `!`. The code belongs to exactly what you just saw; if that changes, the code stops working. The history records whether you approved by question or by command.
