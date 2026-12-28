@@ -12,7 +12,7 @@ import { render } from '../lib/dashboard.mjs';
 import { main } from '../lib/cli.mjs';
 import { git, readText } from '../lib/util.mjs';
 
-const BRIEF = '## Clarified\n- Q: Round up? -> yes, always\n- Assumed: prices stay in dollars\n## Outcome\nx\n## Constraints\nx\n## Non-goals\nx\n## Acceptance criteria\nx\n';
+const BRIEF = '## Clarified\n- Q: Round up? -> yes, always\n- Assumed: prices stay in dollars.\n## Outcome\nx\n## Constraints\nx\n## Non-goals\nx\n## Acceptance criteria\nx\n';
 const PLAN = '## Acceptance criteria\n- AC1: value is good\n## Reject criteria\nx\n## Out of scope\nx\n';
 const UPDATES = '# Updates\n\n## jira PROJ-12: comment\nDone in {pr}\n## Details\nmore\n## jira PROJ-12: status In Review\n## confluence https://wiki.example/x: update\nNew text\n';
 const COMMENT = 'mcp__atlassian__jira_add_comment';
