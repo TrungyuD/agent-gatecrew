@@ -42,7 +42,7 @@ In an Orca terminal, open your project and run:
 orca claude-teams
 ```
 
-This starts Claude Code with Agent Teams on, and each agent opens in its own pane beside the lead. Then use `/gatecrew:run` as usual; you only need to talk to the lead. Tried with Orca 1.4.323: the lead, coder and tester opened as three panes, and the coder and tester messaged each other. One small sample item has gone through the whole workflow this way, with version 0.1.0 and Carbon as the reviewer at every gate.
+This starts Claude Code with Agent Teams on, and each agent opens in its own pane beside the lead. Then use `/gatecrew:run` as usual; you only need to talk to the lead. Tried with Orca 1.4.323: the lead, coder and tester opened as three panes, and the coder and tester messaged each other. Two small sample items have gone through the whole workflow this way, one of them from a ticket, with Carbon as the reviewer at every gate.
 
 ## Workflow
 
@@ -102,7 +102,7 @@ The plugin's agents are the frame: which files they write, what they may do, and
 ## Not tried for real yet
 
 - Publishing the dashboard to an artifact has not been tried.
-- Tickets and wiki pages have only been read from a stand-in MCP server, not from a real Jira or Confluence. Writing updates back has only been covered by automated tests.
+- Tickets and wiki pages have only been read from a stand-in MCP server, and updates have only been written back to it, not to a real Jira or Confluence.
 - The Opus fallback was called but never returned a review, because it was out of quota.
 - Starting from a GitHub issue has only been tested with a fake `gh`.
 - End-to-end tests have only been tried in Chromium.
