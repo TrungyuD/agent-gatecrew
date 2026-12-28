@@ -143,8 +143,9 @@ thead th{border:0;color:var(--soft)}
 .flow{display:block;width:100%;height:auto}
 .band{fill:#12161d;stroke:var(--line)}
 .lane{fill:var(--soft);font-size:13px;font-weight:700;letter-spacing:.12em;text-anchor:middle}
-.edge{fill:none;stroke:#7d899a;stroke-width:2}
-.edge.bad{stroke:var(--bad);stroke-dasharray:6 5}.edge.good{stroke:var(--good);stroke-dasharray:6 5}.edge.yours{stroke:var(--you)}.edge.warn{stroke:var(--gate);stroke-dasharray:6 5}
+.edge{fill:none;stroke:#7d899a;stroke-width:2;stroke-dasharray:6 5;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.edge.bad{stroke:var(--bad)}.edge.good{stroke:var(--good)}.edge.yours{stroke:var(--you)}.edge.warn{stroke:var(--gate)}
 .head{fill:#7d899a}.head.bad{fill:var(--bad)}.head.good{fill:var(--good)}.head.yours{fill:var(--you)}.head.warn{fill:var(--gate)}
 .node{cursor:pointer;color:var(--soft)}
 .node .card{fill:var(--panel-2);stroke:var(--line-2);stroke-width:1.5}
@@ -220,7 +221,7 @@ footer{margin-top:var(--x7);border-top:1px solid var(--line);padding-block:var(-
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .biggate .arm{animation:none}.token{display:none}.btn{transition:none}
+  .biggate .arm,.edge{animation:none}.token{display:none}.btn{transition:none}
 }
 </style>
 </head>
